@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f8fb" />
+  <meta name="description" content="Decode Indian company CINs and LLPINs in seconds. Validate identifier formats and understand the details encoded in each one." />
+  <title>CIN &amp; LLPIN checker — FileSure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="FileSure home"><span class="brand-mark" aria-hidden="true">F</span><span>filesure<span class="brand-dot">.</span></span></a>
+      <div class="header-note"><span class="live-dot"></span> Company identifiers, made clear</div>
+      <a class="header-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-icon">✳</span> FREE COMPANY TOOL</div>
+        <h1>Know what’s behind<br class="desktop-break"> <span>every company number.</span></h1>
+        <p class="hero-copy">Decode Indian CINs and LLPINs in seconds. Paste one or a whole list to see what each identifier tells you.</p>
+      </section>
+
+      <section class="checker-card" aria-labelledby="input-heading">
+        <div class="card-heading">
+          <div>
+            <div class="step-label"><span>01</span> &nbsp; PASTE IDENTIFIERS</div>
+            <h2 id="input-heading">What would you like to check?</h2>
+          </div>
+          <div class="format-pills"><span>CIN <b>21 characters</b></span><span>LLPIN <b>7 characters</b></span></div>
+        </div>
+        <label for="identifiers" class="sr-only">Paste CIN or LLPIN identifiers, one per line</label>
+        <div class="input-wrap">
+          <div class="line-gutter" id="line-gutter" aria-hidden="true"></div>
+          <textarea id="identifiers" spellcheck="false" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;AAA-1234&#10;U74999DL2018PTC339021" aria-describedby="input-help"></textarea>
+          <div class="input-corner"><span class="keyboard-key">↵</span> one per line</div>
+        </div>
+        <div class="form-footer">
+          <p id="input-help"><span class="privacy-icon">◉</span> Your identifiers stay in this browser. Nothing is uploaded.</p>
+          <div class="actions"><button type="button" class="clear-button" id="clear-button" hidden>Clear</button><button type="button" class="check-button" id="check-button"><span>Check identifiers</span><span class="button-arrow" aria-hidden="true">→</span></button></div>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </section>
+
+      <section class="results-section" id="results-section" aria-live="polite" hidden>
+        <div class="results-heading"><div><div class="step-label"><span>02</span> &nbsp; YOUR RESULTS</div><h2 id="results-title">Here’s what we found</h2></div><div class="result-summary" id="result-summary"></div></div>
+        <div class="results-list" id="results-list"></div>
+        <p class="results-footnote"><span>ⓘ</span> Format checks confirm the identifier’s structure. They don’t confirm registration or current company status with the MCA.</p>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="how-intro"><div class="step-label"><span>?</span> &nbsp; THE BASICS</div><h2>A little structure.<br><span>A lot of information.</span></h2><p>These identifiers are assigned by the Ministry of Corporate Affairs. Each part follows a defined pattern.</p></div>
+        <div class="format-cards">
+          <article class="format-card"><div class="format-top"><span class="format-tag">CIN</span><span class="format-length">21 characters</span></div><div class="cin-breakdown" aria-label="Example CIN structure"><span class="seg listing">L</span><span class="seg industry">17110</span><span class="seg state">MH</span><span class="seg year">1973</span><span class="seg type">PLC</span><span class="seg number">019786</span></div><div class="legend-grid"><div><i class="legend-dot listing-dot"></i><b>L</b> Listed · <b>U</b> Unlisted</div><div><i class="legend-dot industry-dot"></i>Industry code</div><div><i class="legend-dot state-dot"></i>State code</div><div><i class="legend-dot year-dot"></i>Incorporation year</div><div><i class="legend-dot type-dot"></i>Company type</div><div><i class="legend-dot number-dot"></i>Registration number</div></div></article>
+          <article class="format-card llp-card"><div class="format-top"><span class="format-tag llp-tag">LLPIN</span><span class="format-length">3 letters + 4 digits</span></div><div class="llp-example"><span>AAA</span><span class="llp-dash">—</span><span>1234</span></div><p class="llp-note">A unique registration identifier for a Limited Liability Partnership.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">F</span><span>filesure<span class="brand-dot">.</span></span></a><span>Clarity for every company record.</span><span class="footer-note">Built for India <span>♥</span></span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
