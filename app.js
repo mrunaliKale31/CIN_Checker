@@ -71,14 +71,30 @@ function escapeHTML(value) {
 function renderCard(result) {
   const card = document.createElement('article');
   card.className = 'result-card';
-  const badge = result.valid ? '<span class="badge valid">Valid format</span>' : '<span class="badge invalid">Needs attention</span>';
+  const badge = result.valid ? '<span class="badge valid">Format valid</span>' : '<span class="badge invalid">Needs attention</span>';
+  const registryMessage = {
+    not_configured: 'Registration not checked · no registry source connected',
+    unavailable: 'Registration check unavailable',
+    verified: `FileSure record found · status: ${result.registryStatusText || 'Not supplied'}`,
+    not_found: 'FileSure has no record for this identifier',
+    sandbox_only: 'Not found in the FileSure test-key sandbox',
+    provider_auth: 'FileSure API key invalid or revoked',
+    provider_balance: 'FileSure API wallet balance is too low',
+    provider_access: 'FileSure key lacks master-data access',
+    rate_limited: 'FileSure rate limit reached · try again shortly',
+    batch_limit: 'Verify up to 20 unique identifiers at a time',
+    not_confirmed: 'Live lookup not run · confirmation declined'
+  }[result.registryStatus || 'not_configured'];
+  const displayedDetails = result.valid && result.registryStatus === 'verified'
+    ? [...result.details, ...(result.registeredName ? [['Registered name', result.registeredName]] : []), ['MCA status', result.registryStatusText || 'Not supplied'], ...(result.checkedAt ? [['Registry data updated', new Date(result.checkedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })]] : [])]
+    : result.details;
   const content = result.valid
-    ? `<div class="result-grid">${result.details.map(([label, value]) => `<div class="result-field"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div>`
+    ? `<div class="result-grid">${displayedDetails.map(([label, value]) => `<div class="result-field"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div><p class="registry-note ${result.registryStatus === 'verified' ? 'registry-confirmed' : ''}"><span aria-hidden="true">ⓘ</span>${escapeHTML(registryMessage)}</p>`
     : `<ul class="error-list">${result.errors.map(error => `<li>${escapeHTML(error)}</li>`).join('')}</ul>`;
   card.innerHTML = `<div class="result-top"><span class="result-identifier">${escapeHTML(result.value)}</span>${badge}</div>${content}`;
   return card;
 }
-function check() {
+async function check() {
   const lines = input.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   errorBox.hidden = true;
   if (lines.length === 0) {
@@ -93,9 +109,46 @@ function check() {
     return;
   }
   const results = lines.map(decodeIdentifier);
+  const validResults = results.map((item, index) => ({ item, index })).filter(({ item }) => item.valid);
+  const identifiers = validResults.map(({ item }) => item.kind === 'LLPIN' ? `${item.normalized.slice(0, 3)}-${item.normalized.slice(3)}` : item.normalized);
+  const uniqueIdentifiers = [...new Set(identifiers)];
+  for (const { item } of validResults) item.registryStatus = 'not_configured';
+  if (uniqueIdentifiers.length > 20) {
+    for (const { item } of validResults) item.registryStatus = 'batch_limit';
+  } else if (uniqueIdentifiers.length) {
+    checkButton.disabled = true;
+    try {
+      const requestLookup = async (confirmLive = false) => {
+        const response = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifiers, confirmLive })
+        });
+        if (!response.ok) throw new Error('Registry endpoint unavailable');
+        return response.json();
+      };
+      let payload = await requestLookup();
+      if (payload.confirmationRequired) {
+        if (window.confirm(payload.message)) payload = await requestLookup(true);
+        else payload.results = validResults.map(() => ({ status: 'not_confirmed' }));
+      }
+      if (!Array.isArray(payload.results) || payload.results.length !== validResults.length) throw new Error('Invalid registry response');
+      payload.results.forEach((registryResult, offset) => {
+        const item = validResults[offset].item;
+        item.registryStatus = registryResult.status || 'unavailable';
+        item.registryStatusText = registryResult.statusText || '';
+        item.registeredName = registryResult.registeredName || '';
+        item.checkedAt = registryResult.checkedAt || null;
+      });
+    } catch {
+      for (const { item } of validResults) item.registryStatus = 'unavailable';
+    } finally {
+      checkButton.disabled = false;
+    }
+  }
   resultsList.replaceChildren(...results.map(renderCard));
   const valid = results.filter(item => item.valid).length;
-  resultSummary.innerHTML = `<span class="summary-valid">${valid} valid</span> · ${results.length - valid} need attention · ${results.length} total`;
+  resultSummary.innerHTML = `<span class="summary-valid">${valid} format-valid</span> · ${results.length - valid} need attention · ${results.length} total`;
   resultsSection.hidden = false;
   clearButton.hidden = false;
   resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
