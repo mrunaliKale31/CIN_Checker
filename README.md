@@ -13,6 +13,10 @@ Deploy the repository to Vercel with no build or install command. Add `FILESURE_
 
 The browser validates identifier structure. Valid-format identifiers are sent to the Vercel serverless endpoint and forwarded to FileSure when the API key is configured. The serverless endpoint uses FileSure `GET /v1/companies/{id}?idType=cin|llpin` to return the registered name, MCA status, and source update time. The app does not write submitted identifiers to its own database. FileSure test keys are free but sandbox-only. Live keys may be billed per call; the app asks before making live lookups, and checks at most 20 unique identifiers per request. A FileSure record can be missing or stale, so the displayed status is the status in the returned record, with the source update timestamp shown when available. The lookup does not trigger paid refresh, unlock, filing, or document operations. LLPINs also do not encode state, incorporation year, or company type.
 
+## Video Description -
+
+https://drive.google.com/drive/folders/16BAAarNasZAN13VY_x88ovak_rJJ5WS_?usp=sharing
+
 ## Sources
 
 - [MCA: Find CIN](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/findCinFinalSingleCom.html)
